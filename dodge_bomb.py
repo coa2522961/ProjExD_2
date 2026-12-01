@@ -27,30 +27,6 @@ def check_bound(rct: pg.Rect) -> tuple[bool,bool]:
         tate = False
     return yoko, tate
 
-def gameover(screen: pg.Surface) -> None:
-
-    black = pg.Surface((WIDTH, HEIGHT))  # 黒い背景Surface
-    pg.draw.rect(black, (0, 0, 0), (0, 0, WIDTH, HEIGHT))
-    black.set_alpha(200)  # Surfaceの透明度を設定
-    fonto = pg.font.Font(None, 80)  # 白文字でGame Over
-    txt = fonto.render("Game Over", True, (255, 255, 255))
-    txt_rct = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2))
-    black.blit(txt, txt_rct)
-    cc_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)  # こうかとん画像
-    cc_rct = cc_img.get_rect(center=(WIDTH // 2 - 200, HEIGHT // 2))
-    cc_rcto = cc_img.get_rect(center=(WIDTH // 2 + 200, HEIGHT // 2))
-    black.blit(cc_img, cc_rct)
-    black.blit(cc_img, cc_rcto)
-
-    screen.blit(black, [0, 0])
-    pg.display.update()
-    time.sleep(5)
-
-    screen.blit(cc_img, [0, 0])
-    
-    pg.display.update()
-    time.sleep(5)
-
 # def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
 #     for r in range(1, 11):
 #         bb_img = pg.Surface((20*r, 20*r))
@@ -60,36 +36,6 @@ def gameover(screen: pg.Surface) -> None:
 #         avx = vx*bb_accs[min(tmr//500, 9)]
 #         bb_img = bb_imgs[min(tmr//500, 9)]
 #         bb_rct.width = bb_img.get_rect().width
-
-import os
-import random
-import sys
-import time
-import pygame as pg
-
-
-WIDTH, HEIGHT = 1100, 650
-DELTA = {
-    pg.K_UP: (0, -5),
-    pg.K_DOWN: (0, +5),
-    pg.K_LEFT: (-5, 0),
-    pg.K_RIGHT: (+5, 0),
-}
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
-
-
-def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
-    """
-    引数 : こうかとんRect or 爆弾Rect (Surfaceではない)
-    戻り値 : タプル(横方向判定結果, 縦方向判定結果)
-    画面内ならTrue, 画面外ならFalse
-    """
-    yoko, tate = True, True
-    if rct.left < 0 or WIDTH < rct.right:  # 横方向のはみ出し判定
-        yoko = False
-    if rct.top < 0 or HEIGHT < rct.bottom:  # 縦方向のはみ出し
-        tate = False
-    return yoko, tate
 
 
 def gameover(screen: pg.Surface) -> None:
@@ -117,6 +63,23 @@ def gameover(screen: pg.Surface) -> None:
     pg.display.update()
     time.sleep(5)
 
+    def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+   
+        kk_img = pg.image.load("fig/3.png")
+        kk_flip = pg.transform.flip(kk_img, True, False)  # 左右反転（右向きベース）
+
+        kk_dict = {
+        (0, 0): pg.transform.rotozoom(kk_img, 0, 0.9),      # キー押下がない場合（左向き）
+        (+5, 0): pg.transform.rotozoom(kk_flip, 0, 0.9),    # 右
+        (+5, -5): pg.transform.rotozoom(kk_flip, 45, 0.9),  # 右上
+        (0, -5): pg.transform.rotozoom(kk_img, 90, 0.9),   # 上
+        (-5, -5): pg.transform.rotozoom(kk_img, -45, 0.9),  # 左上
+        (-5, 0): pg.transform.rotozoom(kk_img, 0, 0.9),     # 左
+        (-5, +5): pg.transform.rotozoom(kk_img, 45, 0.9),   # 左下
+        (0, +5): pg.transform.rotozoom(kk_img, -90, 0.9),  # 下
+        (+5, +5): pg.transform.rotozoom(kk_flip, -45, 0.9), # 右下
+        }
+        return kk_dict
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -135,6 +98,8 @@ def main():
     vx, vy = +5, +5  # 爆弾の速度
     clock = pg.time.Clock()
     tmr = 0
+    
+
 
     while True:
         for event in pg.event.get():
@@ -207,27 +172,7 @@ if __name__ == "__main__":
 
 
 
-def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
-    """
-    移動量の合計値タプルをキー，対応する向きに回転・反転させた
-    こうかとん画像Surfaceを値とした辞書を返す関数
-    戻り値：移動量タプルとこうかとんSurfaceの辞書
-    """
-    kk_img = pg.image.load("fig/3.png")
-    kk_flip = pg.transform.flip(kk_img, True, False)  # 左右反転（右向きベース）
 
-    kk_dict = {
-        (0, 0): pg.transform.rotozoom(kk_img, 0, 0.9),      # キー押下がない場合（左向き）
-        (+5, 0): pg.transform.rotozoom(kk_flip, 0, 0.9),    # 右
-        (+5, -5): pg.transform.rotozoom(kk_flip, 45, 0.9),  # 右上
-        (0, -5): pg.transform.rotozoom(kk_flip, 90, 0.9),   # 上
-        (-5, -5): pg.transform.rotozoom(kk_img, -45, 0.9),  # 左上
-        (-5, 0): pg.transform.rotozoom(kk_img, 0, 0.9),     # 左
-        (-5, +5): pg.transform.rotozoom(kk_img, 45, 0.9),   # 左下
-        (0, +5): pg.transform.rotozoom(kk_flip, -90, 0.9),  # 下
-        (+5, +5): pg.transform.rotozoom(kk_flip, -45, 0.9), # 右下
-    }
-    return kk_dict
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
